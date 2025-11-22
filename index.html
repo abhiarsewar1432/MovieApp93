@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AA Movie Club </title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background: #f2f3f7;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        /* Search Bar */
+        
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto 30px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 2px solid #ccc;
+        }
+        
+        .search-box button {
+            padding: 12px 18px;
+            background: #4CAF50;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        /* Section Title */
+        
+        .section-title {
+            margin: 30px 0 10px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        /* Movie Grid */
+        
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+        }
+        /* Movie Card */
+        
+        .movie-card {
+            background: white;
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: 0.3s;
+        }
+        
+        .movie-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .movie-card img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+        
+        .movie-card h3 {
+            margin-top: 10px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>AA Movie Club</h1>
+
+    <!-- SEARCH BOX -->
+    <div class="search-box">
+        <input type="text" id="searchInp" placeholder="Search any movie...">
+        <button onclick="searchMovie()">Search</button>
+    </div>
+
+    <div id="searchResults"></div>
+
+    <!-- CATEGORIES -->
+    <div class="section-title">🔥 Trending Movies</div>
+    <div class="movie-grid" id="trending"></div>
+
+    <div class="section-title">⚔️ Action Movies</div>
+    <div class="movie-grid" id="action"></div>
+
+    <div class="section-title">😂 Comedy Movies</div>
+    <div class="movie-grid" id="comedy"></div>
+
+    <div class="section-title">👻 Horror Movies</div>
+    <div class="movie-grid" id="horror"></div>
+
+    <div class="section-title">🛸 Sci-Fi Movies</div>
+    <div class="movie-grid" id="scifi"></div>
+
+    <script>
+        const API = "https://www.omdbapi.com/?apikey=89734f3c&s=";
+
+        // FETCH CATEGORY MOVIES
+        getMovies("marvel", "trending");
+        getMovies("action", "action");
+        getMovies("comedy", "comedy");
+        getMovies("horror", "horror");
+        getMovies("science fiction", "scifi");
+
+        async function getMovies(name, id) {
+            const res = await fetch(API + name);
+            const data = await res.json();
+
+            if (data.Search) {
+                displayMovies(data.Search, id);
+            }
+        }
+
+        function displayMovies(movies, id) {
+            const container = document.getElementById(id);
+            container.innerHTML = "";
+
+            movies.forEach(movie => {
+                const card = document.createElement("div");
+                card.className = "movie-card";
+
+                const img = document.createElement("img");
+                img.src = movie.Poster !== "N/A" ? movie.Poster :
+                    "https://via.placeholder.com/300x400?text=No+Image";
+
+                const name = document.createElement("h3");
+                name.textContent = movie.Title;
+
+                card.append(img, name);
+                container.append(card);
+            });
+        }
+
+        // SEARCH MOVIE
+        async function searchMovie() {
+            const keyword = document.getElementById("searchInp").value.trim();
+            const output = document.getElementById("searchResults");
+
+            if (keyword === "") {
+                output.innerHTML = "<h2>Please enter a movie name</h2>";
+                return;
+            }
+
+            output.innerHTML = `<h2 style="margin:20px 0;">Search Results</h2>
+                                <div class="movie-grid" id="searchGrid"></div>`;
+
+            try {
+                const res = await fetch(API + keyword);
+                const data = await res.json();
+
+                if (data.Search) {
+                    displayMovies(data.Search, "searchGrid");
+                } else {
+                    output.innerHTML = "<h2>No movies found</h2>";
+                }
+
+            } catch {
+                output.innerHTML = "<h2>Server Error</h2>";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
